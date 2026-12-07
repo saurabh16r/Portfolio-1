@@ -120,7 +120,7 @@ export function CaseStudyPage() {
 
   const project = processProjectData(liveProject ?? fallbackProject);
   const bannerImageUrl = getImageUrl(project?.heroImage, 1600);
-  useProjectDestination(slug, Boolean(project) || !isPending, pageRef, bannerTarget, project?.heroImage, bannerImageUrl);
+  const enteringThroughPortal = useProjectDestination(slug, Boolean(project) || !isPending, pageRef, bannerTarget);
 
   if (!project && isPending) {
     return <div className="min-h-screen bg-background" aria-busy="true" />;
@@ -166,7 +166,7 @@ export function CaseStudyPage() {
       <CinematicBackground />
       <Navbar />
 
-      <CaseStudyHero key={slug} project={project} />
+      <CaseStudyHero key={slug} project={project} enteringThroughPortal={enteringThroughPortal} />
 
       {/* Large Hero Image Banner */}
       {project.heroImage && (

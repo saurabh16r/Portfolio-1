@@ -5,7 +5,7 @@ import {
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { LetterPortal, type PortalDestination, type PortalFrame } from "./LetterPortal";
 import { decodePortalImage, within } from "./portalAssets";
-import { getPortalTitle } from "./portalGeometry";
+import { getPortalTitle, portalFontSize } from "./portalGeometry";
 
 type PortalProject = {
   slug: string;
@@ -29,6 +29,7 @@ type TransitionContext = {
   prepare: (project: PortalProject, element: HTMLAnchorElement) => void;
   start: (project: PortalProject, event: MouseEvent<HTMLAnchorElement>) => void;
   ready: (slug: string, destination: PortalDestination) => void;
+  arrivalSlug: string | null;
 };
 
 const ProjectTransitionContext = createContext<TransitionContext | null>(null);
@@ -61,6 +62,7 @@ export function ProjectTransitionProvider({
   const router = useRef({ location, navigate });
   const [frame, setFrame] = useState<PortalFrame | null>(null);
   const [destination, setDestination] = useState<PortalDestination | null>(null);
+  const [arrivalSlug, setArrivalSlug] = useState<string | null>(null);
   const [pendingFocus, setPendingFocus] = useState<{ heading: HTMLElement; path: string } | null>(null);
   const isVisible = frame !== null;
 
@@ -71,6 +73,7 @@ export function ProjectTransitionProvider({
     active.current = null;
     setFrame(null);
     setDestination(null);
+    setArrivalSlug(null);
 
     const heading = run.destination?.heading;
     if (restoreFocus && heading) {
@@ -90,6 +93,7 @@ export function ProjectTransitionProvider({
     run.covered = false;
     setFrame(null);
     setDestination(null);
+    setArrivalSlug(null);
     navigateToProject(run);
     if (run.destination) finish();
   }, [finish, navigateToProject]);
@@ -155,17 +159,17 @@ export function ProjectTransitionProvider({
     const source = project.image || project.heroImage;
     if (!source) return;
     const width = window.innerWidth <= 720 ? 960 : 1600;
-    return { source, url: imageUrl(source, width) };
+    return imageUrl(source, width);
   }, [imageUrl]);
 
   const prepare = useCallback((project: PortalProject, element: HTMLAnchorElement) => {
     prepareProject(project.slug);
     if (window.matchMedia(motionPreference).matches) return;
     const asset = getAsset(project);
-    if (asset?.url) void decodePortalImage(asset.url);
+    if (asset) void decodePortalImage(asset);
     const title = getPortalTitle(project.title, project.portalTitle);
     if (title && document.fonts) {
-      void document.fonts.load(`700 200px ${getPortalFont(element)}`, title).catch(() => {});
+      void document.fonts.load(`700 ${portalFontSize}px ${getPortalFont(element)}`, title).catch(() => {});
     }
   }, [getAsset, prepareProject]);
 
@@ -182,53 +186,73 @@ export function ProjectTransitionProvider({
     run.timer = window.setTimeout(() => {
       navigateToProject(run);
       finish();
-    }, 2650);
+    }, 1000);
     prepareProject(project.slug);
 
     const asset = getAsset(project);
     const title = getPortalTitle(project.title, project.portalTitle);
-    if (!title || !asset?.url || !Element.prototype.animate || window.matchMedia(motionPreference).matches) {
+    if (
+      !title || !asset || !Element.prototype.animate
+      || !window.CSS?.supports("clip-path", "url(#project-portal-mask)")
+      || window.matchMedia(motionPreference).matches
+    ) {
       navigateToProject(run);
       return;
     }
 
-    const font = getPortalFont(event.currentTarget);
-    const fontReady = document.fonts?.load(`700 200px ${font}`, title) ?? Promise.resolve([]);
-    void Promise.all([within(decodePortalImage(asset.url), 300), within(fontReady, 175)]).then(([image, fonts]) => {
+    const link = event.currentTarget;
+    link.animate([{ opacity: 1 }, { opacity: 0.76, offset: 0.4 }, { opacity: 1 }], { duration: 145 });
+    const font = getPortalFont(link);
+    const fontReady = document.fonts?.load(`700 ${portalFontSize}px ${font}`, title) ?? Promise.resolve([]);
+    void Promise.all([within(decodePortalImage(asset), 360), within(fontReady, 300)]).then(([image, fonts]) => {
       if (active.current !== run || run.navigated) return;
       if (image) {
-        const displayFont = Boolean(fonts?.length) && font.replace(/['"]/g, "") === "Clash Display";
         setFrame({
           title,
           projectName: project.title,
-          font: displayFont ? font : "Arial, sans-serif",
-          displayFont,
-          asset: asset.source,
+          font: fonts?.length ? font : "Arial, sans-serif",
           image,
         });
+        window.clearTimeout(run.timer);
+        run.timer = window.setTimeout(skipAnimation, 800);
       } else {
         navigateToProject(run);
       }
     });
-  }, [finish, getAsset, navigateToProject, prepareProject]);
+  }, [finish, getAsset, navigateToProject, prepareProject, skipAnimation]);
+
+  const presented = useCallback(() => {
+    const run = active.current;
+    if (!run || run.navigated) return;
+    window.clearTimeout(run.timer);
+    run.timer = window.setTimeout(skipAnimation, 2400);
+  }, [skipAnimation]);
 
   const covered = useCallback(() => {
     const run = active.current;
     if (!run || run.navigated) return;
     run.covered = true;
+    setArrivalSlug(run.slug);
+    window.clearTimeout(run.timer);
+    run.timer = window.setTimeout(finish, 3000);
     navigateToProject(run);
-  }, [navigateToProject]);
+  }, [finish, navigateToProject]);
 
   const ready = useCallback((slug: string, details: PortalDestination) => {
     const run = active.current;
     if (!run?.navigated || run.slug !== slug || run.destination) return;
     run.destination = details;
     resetScroll();
-    if (run.covered) setDestination(details);
-    else finish();
+    if (run.covered) {
+      window.clearTimeout(run.timer);
+      run.timer = window.setTimeout(finish, 1200);
+      setDestination(details);
+    } else {
+      finish();
+    }
   }, [finish, resetScroll]);
 
-  const context = useMemo(() => ({ prepare, start, ready }), [prepare, start, ready]);
+  const context = useMemo(() => ({ prepare, start, ready, arrivalSlug }), [prepare, start, ready, arrivalSlug]);
   const finishReveal = useCallback(() => finish(), [finish]);
   return (
     <ProjectTransitionContext.Provider value={context}>
@@ -237,6 +261,7 @@ export function ProjectTransitionProvider({
         <LetterPortal
           frame={frame}
           destination={destination}
+          onPresented={presented}
           onCovered={covered}
           onUnsupported={skipAnimation}
           onFinish={finishReveal}
@@ -286,8 +311,6 @@ export function useProjectDestination(
   isReady: boolean,
   page: RefObject<HTMLDivElement | null>,
   banner: RefObject<HTMLDivElement | null>,
-  asset?: string,
-  imageUrl?: string,
 ) {
   const transition = useContext(ProjectTransitionContext);
   useLayoutEffect(() => {
@@ -295,8 +318,7 @@ export function useProjectDestination(
     transition?.ready(slug, {
       heading: page.current.querySelector("h1"),
       banner: banner.current,
-      asset,
-      imageUrl,
     });
-  }, [asset, banner, imageUrl, isReady, page, slug, transition]);
+  }, [banner, isReady, page, slug, transition]);
+  return Boolean(slug && slug === transition?.arrivalSlug);
 }

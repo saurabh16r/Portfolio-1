@@ -5,9 +5,10 @@ import { type Project } from "@/data/projects";
 
 interface CaseStudyHeroProps {
   project: Project;
+  enteringThroughPortal: boolean;
 }
 
-export function CaseStudyHero({ project }: CaseStudyHeroProps) {
+export function CaseStudyHero({ project, enteringThroughPortal }: CaseStudyHeroProps) {
   return (
     <section className="px-6 pb-20 pt-36 sm:px-8 lg:px-12 bg-transparent">
       <div className="mx-auto max-w-7xl">
@@ -22,7 +23,7 @@ export function CaseStudyHero({ project }: CaseStudyHeroProps) {
 
         <div className="grid gap-12 lg:grid-cols-[1.4fr_0.6fr]">
           <motion.div
-            initial={{ opacity: 0, y: 35 }}
+            initial={enteringThroughPortal ? false : { opacity: 0, y: 35 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7 }}
           >
@@ -36,7 +37,7 @@ export function CaseStudyHero({ project }: CaseStudyHeroProps) {
           </motion.div>
 
           <motion.div
-            initial={{ opacity: 0, y: 25 }}
+            initial={enteringThroughPortal ? false : { opacity: 0, y: 25 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.15 }}
             className="rounded-[2rem] border border-white/10 bg-card p-8 h-fit self-center"
