@@ -1,6 +1,8 @@
 export type Project = {
   slug: string;
   title: string;
+  portalTitle?: string;
+  audience?: "freelance" | "job" | "both";
   category: string;
   description: string;
   image: string;

@@ -1,7 +1,9 @@
 import { Link, useParams } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { ArrowLeft } from "lucide-react";
-import { useState, useEffect, useRef } from "react";
+import { useRef } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { ProjectLink, useProjectDestination } from "@portfolio/project-transition";
 import { motion, useScroll, useTransform, useReducedMotion } from "framer-motion";
 import { projects } from "@/data/projects";
 import { Navbar } from "@/components/layout/Navbar";
@@ -15,10 +17,13 @@ import { DesignSystemDetails } from "@/components/sections/CaseStudy/DesignSyste
 import { CaseStudyShowcase } from "@/components/sections/CaseStudy/CaseStudyShowcase";
 import { CinematicBackground } from "@/components/layout/CinematicBackground";
 import { LuxuryButton } from "@/components/common/LuxuryButton";
-import { api, getImageUrl } from "@/services/api.js";
+import { getImageUrl } from "@/services/api";
+import { caseStudyListOptions, caseStudyOptions } from "@/lib/caseStudyQueries";
 
 export function CaseStudyPage() {
   const { slug } = useParams<{ slug: string }>();
+  const pageRef = useRef<HTMLDivElement>(null);
+  const bannerTarget = useRef<HTMLDivElement>(null);
   const bannerRef = useRef<HTMLDivElement>(null);
   const shouldReduceMotion = useReducedMotion();
 
@@ -29,25 +34,13 @@ export function CaseStudyPage() {
 
   const bannerImageY = useTransform(scrollYProgress, [0, 1], [-30, 30]);
 
-  const projectIndex = projects.findIndex((item) => item.slug === slug);
-  const fallbackProject = projects[projectIndex];
-  
-  const [rawProject, setRawProject] = useState<any>(fallbackProject);
-
-  useEffect(() => {
-    const fetchLiveProject = async () => {
-      if (!slug) return;
-      try {
-        const live = await api.get(`/case-studies/${slug}`);
-        if (live) {
-          setRawProject(live);
-        }
-      } catch (err) {
-        console.log("Could not load live case study details, using static fallback.");
-      }
-    };
-    fetchLiveProject();
-  }, [slug]);
+  const { data: publishedProjects } = useQuery(caseStudyListOptions);
+  const { data: liveProject, isPending } = useQuery({
+    ...caseStudyOptions(slug ?? ""),
+    enabled: Boolean(slug),
+  });
+  const fallbackProject = publishedProjects?.find((item) => item.slug === slug)
+    ?? projects.find((item) => item.slug === slug);
 
   const processProjectData = (proj: any) => {
     if (!proj) return null;
@@ -125,11 +118,17 @@ export function CaseStudyPage() {
     return processed;
   };
 
-  const project = processProjectData(rawProject);
+  const project = processProjectData(liveProject ?? fallbackProject);
+  const bannerImageUrl = getImageUrl(project?.heroImage, 1600);
+  useProjectDestination(slug, Boolean(project) || !isPending, pageRef, bannerTarget, project?.heroImage, bannerImageUrl);
+
+  if (!project && isPending) {
+    return <div className="min-h-screen bg-background" aria-busy="true" />;
+  }
 
   if (!project) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-background px-6 text-center text-white font-sans">
+      <div ref={pageRef} className="flex min-h-screen items-center justify-center bg-background px-6 text-center text-white font-sans">
         <CinematicBackground />
         <div>
           <p className="text-[0.62rem] uppercase tracking-[0.35em] text-white/40 font-bold">Not Found</p>
@@ -142,11 +141,21 @@ export function CaseStudyPage() {
     );
   }
 
-  const prevProject = projects[projectIndex - 1] || projects[projects.length - 1];
-  const nextProject = projects[projectIndex + 1] || projects[0];
+  // Preserve the established order and use the current published records for covers and titles.
+  const liveBySlug = new Map(publishedProjects?.map((item) => [item.slug, item]));
+  const orderedSlugs = new Set(projects.map((item) => item.slug));
+  const navigationProjects = publishedProjects?.length
+    ? [
+        ...projects.flatMap((item) => liveBySlug.get(item.slug) ?? []),
+        ...publishedProjects.filter((item) => !orderedSlugs.has(item.slug)),
+      ]
+    : projects;
+  const projectIndex = navigationProjects.findIndex((item) => item.slug === slug);
+  const prevProject = navigationProjects[projectIndex - 1] ?? navigationProjects.at(-1);
+  const nextProject = navigationProjects[projectIndex + 1] ?? navigationProjects[0];
 
   return (
-    <div className="relative min-h-screen bg-background text-white overflow-hidden font-sans">
+    <div ref={pageRef} className="relative min-h-screen bg-background text-white overflow-hidden font-sans">
       <Helmet>
         <title>{`${project.title} Case Study — Saurabh Rathore`}</title>
         <meta name="description" content={project.description} />
@@ -157,19 +166,20 @@ export function CaseStudyPage() {
       <CinematicBackground />
       <Navbar />
 
-      <CaseStudyHero project={project} />
+      <CaseStudyHero key={slug} project={project} />
 
       {/* Large Hero Image Banner */}
       {project.heroImage && (
         <section ref={bannerRef} className="px-6 sm:px-8 lg:px-12 bg-transparent">
           <div className="mx-auto max-w-7xl">
             <div
+              ref={bannerTarget}
               className={`h-[40vh] md:h-[60vh] w-full rounded-[2rem] bg-gradient-to-br ${project.accent} overflow-hidden relative border border-white/[0.08]`}
             >
               <motion.div
                 className="absolute inset-0 bg-cover bg-center mix-blend-overlay"
                 style={{
-                  backgroundImage: `url(${getImageUrl(project.heroImage, 1600)})`,
+                  backgroundImage: `url(${bannerImageUrl})`,
                   y: shouldReduceMotion ? 0 : bannerImageY,
                   scale: 1.08,
                 }}
@@ -187,10 +197,11 @@ export function CaseStudyPage() {
       <CaseStudyShowcase project={project} />
 
       {/* Previous / Next Project Navigation Links */}
+      {navigationProjects.length > 1 && prevProject && nextProject && (
       <section className="px-6 py-20 sm:px-8 lg:px-12 bg-transparent border-t border-white/[0.04]">
         <div className="mx-auto max-w-7xl flex items-center justify-between">
-          <Link
-            to={`/work/${prevProject.slug}`}
+          <ProjectLink
+            project={prevProject}
             className="flex flex-col items-start gap-1 group text-left cursor-none"
           >
             <span className="text-[10px] uppercase tracking-[0.2em] text-white/30 flex items-center gap-1">
@@ -199,10 +210,10 @@ export function CaseStudyPage() {
             <span className="text-white font-semibold group-hover:text-white/60 transition-colors">
               {prevProject.title}
             </span>
-          </Link>
+          </ProjectLink>
 
-          <Link
-            to={`/work/${nextProject.slug}`}
+          <ProjectLink
+            project={nextProject}
             className="flex flex-col items-end gap-1 group text-right cursor-none"
           >
             <span className="text-[10px] uppercase tracking-[0.2em] text-white/30 flex items-center gap-1">
@@ -211,9 +222,10 @@ export function CaseStudyPage() {
             <span className="text-white font-semibold group-hover:text-white/60 transition-colors">
               {nextProject.title}
             </span>
-          </Link>
+          </ProjectLink>
         </div>
       </section>
+      )}
 
       {/* Case Study Bottom CTA */}
       <section className="px-6 py-32 sm:px-8 lg:px-12 bg-transparent border-t border-white/[0.04] text-center">

@@ -1,5 +1,8 @@
 import React, { Suspense } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { ProjectTransitionProvider } from "@portfolio/project-transition";
+import { caseStudyOptions } from "@/lib/caseStudyQueries";
+import { getImageUrl } from "@/services/api";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { HelmetProvider } from "react-helmet-async";
 import { HomePage } from "@/pages/Home/HomePage";
@@ -8,7 +11,8 @@ import { CustomCursor } from "@/components/layout/CustomCursor";
 
 // Lazy-loaded pages
 const WorkPage = React.lazy(() => import("@/pages/Work/WorkPage").then(m => ({ default: m.WorkPage })));
-const CaseStudyPage = React.lazy(() => import("@/pages/CaseStudy/CaseStudyPage").then(m => ({ default: m.CaseStudyPage })));
+const loadCaseStudyPage = () => import("@/pages/CaseStudy/CaseStudyPage").then(m => ({ default: m.CaseStudyPage }));
+const CaseStudyPage = React.lazy(loadCaseStudyPage);
 const ServicesPage = React.lazy(() => import("@/pages/Services/ServicesPage").then(m => ({ default: m.ServicesPage })));
 const AboutPage = React.lazy(() => import("@/pages/About/AboutPage").then(m => ({ default: m.AboutPage })));
 const ContactPage = React.lazy(() => import("@/pages/Contact/ContactPage").then(m => ({ default: m.ContactPage })));
@@ -33,6 +37,11 @@ const WritingManager = React.lazy(() => import("@/pages/Studio/WritingManager").
 const WritingEdit = React.lazy(() => import("@/pages/Studio/WritingEdit").then(m => ({ default: m.WritingEdit })));
 
 const queryClient = new QueryClient();
+
+function prepareProject(slug: string) {
+  void loadCaseStudyPage().catch(() => {});
+  void queryClient.prefetchQuery(caseStudyOptions(slug));
+}
 
 function AppRouter() {
   return (
@@ -151,7 +160,9 @@ function App() {
       <HelmetProvider>
         <AuthProvider>
           <BrowserRouter>
-            <AppRouter />
+            <ProjectTransitionProvider prepareProject={prepareProject} imageUrl={getImageUrl}>
+              <AppRouter />
+            </ProjectTransitionProvider>
           </BrowserRouter>
         </AuthProvider>
       </HelmetProvider>

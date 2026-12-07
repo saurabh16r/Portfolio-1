@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Helmet } from "react-helmet-async";
 import { motion, AnimatePresence } from "framer-motion";
 import { projects } from "@/data/projects";
@@ -7,7 +8,7 @@ import { Footer } from "@/components/layout/Footer";
 import { SmoothScroll } from "@/components/layout/SmoothScroll";
 import { ProjectCard } from "@/components/common/ProjectCard";
 import { CinematicBackground } from "@/components/layout/CinematicBackground";
-import { api } from "@/services/api.js";
+import { caseStudyListOptions } from "@/lib/caseStudyQueries";
 
 const categories = [
   "All",
@@ -22,7 +23,8 @@ const categories = [
 
 export function WorkPage() {
   const [activeCategory, setActiveCategory] = useState("All");
-  const [liveProjects, setLiveProjects] = useState<any[]>(projects);
+  const { data: publishedProjects } = useQuery(caseStudyListOptions);
+  const liveProjects = publishedProjects?.length ? publishedProjects : projects;
   const [isOverflowing, setIsOverflowing] = useState(false);
   const [showLeftFade, setShowLeftFade] = useState(false);
   const [showRightFade, setShowRightFade] = useState(false);
@@ -31,20 +33,6 @@ export function WorkPage() {
   const isDragging = useRef(false);
   const startX = useRef(0);
   const scrollLeftStart = useRef(0);
-
-  useEffect(() => {
-    const fetchLiveProjects = async () => {
-      try {
-        const live = await api.get("/case-studies?status=published&audience=job");
-        if (live && live.length > 0) {
-          setLiveProjects(live);
-        }
-      } catch (err) {
-        console.log("Could not load live projects, using static copy.");
-      }
-    };
-    fetchLiveProjects();
-  }, []);
 
   const jobOrder = [
     "mamta-superspeciality-hospital",

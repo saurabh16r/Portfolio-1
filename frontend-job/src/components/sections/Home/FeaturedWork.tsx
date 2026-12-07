@@ -1,28 +1,15 @@
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
-import { useState, useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { projects } from "@/data/projects";
 import { SectionHeading } from "@/components/common/SectionHeading";
 import { ProjectCard } from "@/components/common/ProjectCard";
-import { api } from "@/services/api.js";
+import { caseStudyListOptions } from "@/lib/caseStudyQueries";
 import { motion } from "framer-motion";
 
 export function FeaturedWork() {
-  const [allProjects, setAllProjects] = useState<any[]>(projects);
-
-  useEffect(() => {
-    const fetchLiveProjects = async () => {
-      try {
-        const live = await api.get("/case-studies?status=published&audience=job");
-        if (live && live.length > 0) {
-          setAllProjects(live);
-        }
-      } catch (err) {
-        console.log("Could not load live projects, falling back to static copy.");
-      }
-    };
-    fetchLiveProjects();
-  }, []);
+  const { data: liveProjects } = useQuery(caseStudyListOptions);
+  const allProjects = liveProjects?.length ? liveProjects : projects;
 
   const jobOrder = [
     "mamta-superspeciality-hospital",

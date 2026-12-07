@@ -1,10 +1,11 @@
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
-import { useState, useEffect, useRef } from "react";
+import { useRef } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { projects } from "@/data/projects";
 import { SectionHeading } from "@/components/common/SectionHeading";
 import { ProjectCard } from "@/components/common/ProjectCard";
-import { api } from "@/services/api.js";
+import { caseStudyListOptions } from "@/lib/caseStudyQueries";
 import { motion, useScroll, useTransform, useReducedMotion } from "framer-motion";
 import { useIsMobile } from "@/hooks/useMobile";
 import {
@@ -15,7 +16,8 @@ import {
 } from "@/lib/motionVariants";
 
 export function FeaturedWork() {
-  const [allProjects, setAllProjects] = useState<any[]>(projects);
+  const { data: liveProjects } = useQuery(caseStudyListOptions);
+  const allProjects = liveProjects?.length ? liveProjects : projects;
   const sectionRef = useRef<HTMLElement>(null);
   const isMobile = useIsMobile();
   const shouldReduceMotion = useReducedMotion();
@@ -28,20 +30,6 @@ export function FeaturedWork() {
 
   // Second column has a restrained -20px to +20px subtle editorial parallax on desktop
   const colOffset = useTransform(scrollYProgress, [0, 1], [-20, 20]);
-
-  useEffect(() => {
-    const fetchLiveProjects = async () => {
-      try {
-        const live = await api.get("/case-studies?status=published&audience=freelance");
-        if (live && live.length > 0) {
-          setAllProjects(live);
-        }
-      } catch (err) {
-        console.log("Could not load live projects, falling back to static copy.");
-      }
-    };
-    fetchLiveProjects();
-  }, []);
 
   const freelanceOrder = [
     "bharosa-bhai",

@@ -1,5 +1,5 @@
 import React, { useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { ProjectLink } from "@portfolio/project-transition";
 import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 import { type Project } from "@/data/projects";
 import { useIsMobile } from "@/hooks/useMobile";
@@ -97,8 +97,8 @@ export function ProjectCard({ project }: ProjectCardProps) {
       )}
 
       {/* Full card clickable link wrapper */}
-      <Link
-        to={`/work/${project.slug}`}
+      <ProjectLink
+        project={project}
         className="flex w-full lg:h-full flex-col justify-between z-10"
         style={{ transform: isMobile ? "none" : "translateZ(15px)" }}
       >
@@ -149,7 +149,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
             <CardFooter label="View Case Study" isHovered={isHovered} />
           </div>
         </div>
-      </Link>
+      </ProjectLink>
     </motion.div>
   );
 }

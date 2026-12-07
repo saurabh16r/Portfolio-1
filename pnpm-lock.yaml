@@ -17,6 +17,9 @@ importers:
       '@modelcontextprotocol/sdk':
         specifier: ^1.30.0
         version: 1.30.0(zod@3.25.76)
+      '@portfolio/project-transition':
+        specifier: workspace:*
+        version: link:../packages/project-transition
       lenis:
         specifier: ^1.3.25
         version: 1.3.25(react@19.1.0)
@@ -102,6 +105,9 @@ importers:
       '@modelcontextprotocol/sdk':
         specifier: ^1.30.0
         version: 1.30.0(zod@3.25.76)
+      '@portfolio/project-transition':
+        specifier: workspace:*
+        version: link:../packages/project-transition
       lenis:
         specifier: ^1.3.25
         version: 1.3.25(react@19.1.0)
@@ -181,6 +187,24 @@ importers:
       zod:
         specifier: ^3.25.76
         version: 3.25.76
+
+  packages/project-transition:
+    devDependencies:
+      '@types/react':
+        specifier: ^19.2.0
+        version: 19.2.14
+      '@types/react-dom':
+        specifier: ^19.2.0
+        version: 19.2.3(@types/react@19.2.14)
+      react:
+        specifier: 19.1.0
+        version: 19.1.0
+      react-dom:
+        specifier: 19.1.0
+        version: 19.1.0(react@19.1.0)
+      react-router-dom:
+        specifier: ^7.18.1
+        version: 7.18.1(react-dom@19.1.0(react@19.1.0))(react@19.1.0)
 
   server:
     dependencies:
