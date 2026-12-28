@@ -58,9 +58,12 @@ export function FeaturedWork() {
 
   return (
     <section ref={sectionRef} className="px-6 pt-0 pb-[180px] sm:px-8 lg:px-12 bg-transparent relative">
-      {/* Subtle ambient gold glow in background */}
+      {/* Subtle ambient gold glow in background (GPU radial gradient) */}
       <div
-        className="pointer-events-none absolute -top-40 right-0 w-[500px] h-[500px] rounded-full bg-accent/[0.02] blur-[150px] -z-10"
+        className="pointer-events-none absolute -top-40 right-0 h-[700px] w-[700px] rounded-full -z-10"
+        style={{
+          background: "radial-gradient(circle, rgba(201, 169, 106, 0.04) 0%, transparent 65%)",
+        }}
       />
 
       <div className="mx-auto max-w-7xl">
@@ -91,7 +94,7 @@ export function FeaturedWork() {
         </motion.div>
 
         {/* Editorial 2-Column Staggered Grid */}
-        <div className="grid gap-6 md:grid-cols-2 md:gap-8 items-start">
+        <div className="grid gap-6 md:grid-cols-2 md:gap-8">
           {sortedProjects.map((project, idx) => {
             const isRightColumn = idx % 2 === 1;
 
@@ -110,7 +113,7 @@ export function FeaturedWork() {
                 style={{
                   y: !isMobile && !shouldReduceMotion && isRightColumn ? colOffset : 0,
                 }}
-                className={isRightColumn ? "md:mt-8" : ""}
+                className="h-full"
               >
                 <ProjectCard project={project} index={idx} />
               </motion.div>

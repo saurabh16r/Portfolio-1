@@ -48,7 +48,7 @@ export function FeaturedWork() {
 
         <motion.div 
           layout
-          className="grid gap-6 md:grid-cols-2"
+          className="grid gap-6 md:grid-cols-2 lg:gap-8"
         >
           {sortedProjects.map((project) => (
             <motion.div
@@ -58,6 +58,7 @@ export function FeaturedWork() {
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.98 }}
               transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+              className="h-full"
             >
               <ProjectCard project={project} />
             </motion.div>

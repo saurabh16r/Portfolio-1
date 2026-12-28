@@ -74,7 +74,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
         y: isHovered && !isMobile ? -10 : 0,
       }}
       transition={{ type: "spring", stiffness: 280, damping: 24 }}
-      className="group relative flex flex-col justify-between overflow-hidden rounded-[6px] bg-card p-5 sm:p-6 md:p-8 lg:p-10 cursor-none w-full lg:aspect-[16/14] border border-transparent"
+      className="group relative flex h-full w-full flex-col overflow-hidden rounded-[8px] border border-transparent bg-card p-5 sm:p-6 cursor-none"
       data-cursor="project"
       data-cursor-text="VIEW"
     >
@@ -101,24 +101,24 @@ export function ProjectCard({ project }: ProjectCardProps) {
       {/* Full card clickable link wrapper */}
       <ProjectLink
         project={project}
-        className="flex w-full lg:h-full flex-col justify-between z-10"
+        className="flex h-full w-full flex-col z-10"
         style={{ transform: isMobile ? "none" : "translateZ(15px)" }}
       >
-        {/* Upper Preview Image: Responsive aspect ratio on mobile, 64% height on desktop */}
-        <div className="w-full aspect-[16/9] sm:aspect-[16/10] lg:aspect-none lg:h-[62%] overflow-hidden rounded-[4px] border border-white/5 relative shrink-0">
+        {/* Upper Preview Image: Consistent 16:10 framing across all breakpoints */}
+        <div className="relative w-full aspect-[16/10] shrink-0 overflow-hidden rounded-[6px] border border-white/[0.06]">
           <motion.div
             animate={{ scale: isHovered ? 1.07 : 1 }}
             transition={{ type: "spring", stiffness: 100, damping: 18 }}
             className="absolute inset-0 bg-cover bg-center"
             style={{ backgroundImage: `url(${getImageUrl(project.thumbnail || project.image, 800)})` }}
           />
-          <div className="absolute inset-0 bg-black/10" />
+          <div className="absolute inset-0 bg-black/5" />
         </div>
 
         {/* Lower Project Details */}
-        <div className="mt-4 sm:mt-5 lg:mt-6 flex flex-col justify-between flex-grow">
+        <div className="mt-5 flex flex-grow flex-col">
           <div>
-            <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
+            <div className="flex flex-wrap items-center gap-2">
               <Badge label={project.category} glow={isHovered} />
               {project.technologies && project.technologies.slice(0, 2).map((tech, idx) => (
                 <span
@@ -137,17 +137,17 @@ export function ProjectCard({ project }: ProjectCardProps) {
             <motion.h3 
               animate={{ y: isHovered ? -4 : 0 }}
               transition={{ type: "spring", stiffness: 220, damping: 20 }}
-              className="mt-3 font-display font-medium text-[clamp(1.3rem,4.5vw,2rem)] lg:text-3xl uppercase tracking-[0.04em] sm:tracking-[0.06em] leading-[1.1] text-white origin-left"
+              className="mt-3.5 font-display font-medium text-[clamp(1.25rem,3.2vw,1.85rem)] uppercase tracking-[0.04em] leading-[1.12] text-white origin-left"
             >
               {project.title}
             </motion.h3>
 
-            <p className="mt-2 text-xs text-white/60 leading-relaxed line-clamp-2">
+            <p className="mt-2.5 text-xs text-white/60 leading-relaxed line-clamp-2">
               {project.description}
             </p>
           </div>
 
-          <div className="mt-4 sm:mt-5 lg:mt-6">
+          <div className="mt-auto pt-5">
             <CardFooter label="View Case Study" isHovered={isHovered} />
           </div>
         </div>

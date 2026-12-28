@@ -246,7 +246,7 @@ export function WorkPage() {
             {filteredProjects.length > 0 ? (
               <motion.div
                 layout
-                className="grid gap-5 md:grid-cols-2 lg:gap-6"
+                className="grid gap-6 md:grid-cols-2 lg:gap-8"
               >
                 {filteredProjects.map((project, idx) => (
                   <motion.div
@@ -256,6 +256,7 @@ export function WorkPage() {
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ opacity: 0, scale: 0.985 }}
                     transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1], delay: (idx % 4) * 0.08 }}
+                    className="h-full"
                   >
                     <ProjectCard project={project} index={idx} />
                   </motion.div>
