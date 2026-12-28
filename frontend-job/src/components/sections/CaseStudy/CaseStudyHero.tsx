@@ -10,9 +10,9 @@ interface CaseStudyHeroProps {
 
 export function CaseStudyHero({ project, enteringThroughPortal }: CaseStudyHeroProps) {
   return (
-    <section className="px-6 pb-20 pt-36 sm:px-8 lg:px-12 bg-transparent">
-      <div className="mx-auto max-w-7xl">
-        <div className="mb-8">
+    <section className="px-5 pb-14 pt-28 sm:px-8 sm:pb-20 sm:pt-36 lg:px-12 bg-transparent">
+      <div className="mx-auto max-w-7xl min-w-0">
+        <div className="mb-6 sm:mb-8">
           <Link
             to="/work"
             className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-[#666] hover:text-white transition-colors"
@@ -21,26 +21,29 @@ export function CaseStudyHero({ project, enteringThroughPortal }: CaseStudyHeroP
           </Link>
         </div>
 
-        <div className="grid gap-12 lg:grid-cols-[1.3fr_0.7fr]">
+        <div className="grid gap-8 sm:gap-12 lg:grid-cols-[1.3fr_0.7fr] min-w-0">
           <motion.div
             initial={enteringThroughPortal ? false : { opacity: 0, y: 35 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7 }}
+            className="min-w-0"
           >
-            <span className="text-[0.7rem] uppercase tracking-[0.35em] text-accent bg-accent/5 px-3 py-1.5 rounded-full border border-accent/10">
+            <span className="inline-block text-[0.7rem] uppercase tracking-[0.35em] text-accent bg-accent/5 px-3 py-1.5 rounded-full border border-accent/10">
               {project.category}
             </span>
-            <h1 className="mt-6 font-display font-medium text-[clamp(3.5rem,8vw,6.5rem)] uppercase leading-[0.88] tracking-tight text-white">
+            <h1 className="mt-6 font-display font-medium text-[clamp(2rem,8.5vw,5.5rem)] uppercase leading-[0.95] tracking-tight text-white break-words [overflow-wrap:anywhere]">
               {project.title}
             </h1>
-            <p className="mt-8 text-xl leading-8 text-white max-w-2xl">{project.intro}</p>
+            <p className="mt-6 sm:mt-8 text-base sm:text-lg lg:text-xl leading-7 sm:leading-8 text-white max-w-2xl break-words">
+              {project.intro}
+            </p>
           </motion.div>
 
           <motion.div
             initial={enteringThroughPortal ? false : { opacity: 0, y: 25 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.15 }}
-            className="rounded-[2rem] border border-white/10 bg-card p-8 h-fit self-center"
+            className="min-w-0 w-full rounded-[1.5rem] sm:rounded-[2rem] border border-white/10 bg-card p-6 sm:p-8 h-fit self-center"
           >
             <h3 className="text-[0.7rem] uppercase tracking-[0.3em] text-[#666] mb-6">Details</h3>
             <div className="space-y-5 text-sm">
