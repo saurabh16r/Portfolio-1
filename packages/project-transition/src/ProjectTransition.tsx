@@ -11,6 +11,7 @@ type PortalProject = {
   slug: string;
   title: string;
   portalTitle?: string;
+  thumbnail?: string;
   image?: string;
   heroImage?: string;
 };
@@ -156,7 +157,7 @@ export function ProjectTransitionProvider({
   }, [finish, skipAnimation]);
 
   const getAsset = useCallback((project: PortalProject) => {
-    const source = project.image || project.heroImage;
+    const source = project.thumbnail || project.image || project.heroImage;
     if (!source) return;
     const width = window.innerWidth <= 720 ? 960 : 1600;
     return imageUrl(source, width);
