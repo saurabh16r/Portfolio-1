@@ -63,24 +63,35 @@ if (process.env.NODE_ENV === "production" && configuredClientUrls.length === 0) 
   console.warn("[CORS] WARNING: CLIENT_URL environment variable is not set. Only localhost origins are allowed. Requests from the production Vercel frontend will be CORS-blocked.");
 }
 
-app.use(
-  cors({
-    origin: (origin, callback) => {
-      const normalizedOrigin = origin ? origin.replace(/\/+$/, "") : "";
-      if (!origin || allowedOrigins.includes(normalizedOrigin)) {
-        callback(null, true);
-      } else {
-        if (process.env.NODE_ENV === "production") {
-          console.error(`[CORS] Blocked request from origin: ${origin}`);
-          callback(new Error("CORS request blocked in production: Origin not allowed."));
-        } else {
-          callback(null, true); // Fallback for ease of local development
-        }
-      }
-    },
-    credentials: true,
-  })
-);
+const isOriginAllowed = (origin: string): boolean => {
+  const normalizedOrigin = origin.replace(/\/+$/, "");
+  return allowedOrigins.some((allowed) => {
+    if (allowed.includes("*")) {
+      const escaped = allowed
+        .replace(/[.+?^${}()|[\]\\]/g, "\\$&")
+        .replace(/\\\*/g, ".*");
+      return new RegExp(`^${escaped}$`).test(normalizedOrigin);
+    }
+    return allowed === normalizedOrigin;
+  });
+};
+
+const corsOptions: cors.CorsOptions = {
+  origin: (origin, callback) => {
+    if (!origin || isOriginAllowed(origin)) {
+      callback(null, true);
+    } else if (process.env.NODE_ENV === "production") {
+      console.error(`[CORS] Blocked request from origin: ${origin}`);
+      callback(null, false);
+    } else {
+      callback(null, true); // Fallback for ease of local development
+    }
+  },
+  credentials: true,
+};
+
+app.use(cors(corsOptions));
+app.options("*", cors(corsOptions));
 
 // Mount Security Middleware
 app.use(
@@ -163,16 +174,22 @@ app.get("/", (req, res) => {
   res.json({ message: "Portfolio Studio CMS API is running." });
 });
 
-async function startServer() {
+const connectWithRetry = async (attempt = 1) => {
   try {
     await connectDB();
-    app.listen(PORT, () => {
-      console.log(`Server is running in ${process.env.NODE_ENV || "development"} mode on port ${PORT}`);
-    });
   } catch (error) {
-    console.error("FATAL ERROR: Failed to start server because MongoDB connection failed.");
-    process.exit(1);
+    console.error(`[Database] Connection attempt ${attempt} failed. Retrying in 15s...`);
+    setTimeout(() => {
+      void connectWithRetry(attempt + 1);
+    }, 15000);
   }
+};
+
+function startServer() {
+  app.listen(Number(PORT), "0.0.0.0", () => {
+    console.log(`Server is running in ${process.env.NODE_ENV || "development"} mode on port ${PORT}`);
+  });
+  void connectWithRetry();
 }
 
 startServer();
