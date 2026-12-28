@@ -21,7 +21,7 @@ export function CaseStudyHero({ project, enteringThroughPortal }: CaseStudyHeroP
           </Link>
         </div>
 
-        <div className="grid gap-12 lg:grid-cols-[1.4fr_0.6fr]">
+        <div className="grid gap-12 lg:grid-cols-[1.3fr_0.7fr]">
           <motion.div
             initial={enteringThroughPortal ? false : { opacity: 0, y: 35 }}
             animate={{ opacity: 1, y: 0 }}
@@ -44,17 +44,17 @@ export function CaseStudyHero({ project, enteringThroughPortal }: CaseStudyHeroP
           >
             <h3 className="text-[0.7rem] uppercase tracking-[0.3em] text-[#666] mb-6">Details</h3>
             <div className="space-y-5 text-sm">
-              <div className="flex justify-between border-b border-white/5 pb-3">
-                <span className="text-[#666]">Year</span>
-                <span className="text-white font-medium">{project.year}</span>
+              <div className="flex items-start justify-between gap-6 border-b border-white/5 pb-3">
+                <span className="shrink-0 text-[#666]">Year</span>
+                <span className="text-right font-medium text-white break-words">{project.year}</span>
               </div>
-              <div className="flex justify-between border-b border-white/5 pb-3">
-                <span className="text-[#666]">Role</span>
-                <span className="text-white font-medium">{project.role}</span>
+              <div className="flex items-start justify-between gap-6 border-b border-white/5 pb-3">
+                <span className="shrink-0 text-[#666]">Role</span>
+                <span className="text-right font-medium leading-relaxed text-white break-words">{project.role}</span>
               </div>
-              <div className="flex justify-between border-b border-white/5 pb-3">
-                <span className="text-[#666]">Duration</span>
-                <span className="text-white font-medium">{project.duration}</span>
+              <div className="flex items-start justify-between gap-6 border-b border-white/5 pb-3">
+                <span className="shrink-0 text-[#666]">Duration</span>
+                <span className="text-right font-medium text-white break-words">{project.duration}</span>
               </div>
               <div className="pt-2 flex flex-wrap gap-4">
                 {project.liveLink && (
