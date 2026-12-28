@@ -39,7 +39,7 @@ export function Footer() {
             />
           </div>
 
-          <h2 className="font-display font-medium text-[clamp(2.5rem,7.5vw,5.5rem)] uppercase leading-[1.0] tracking-tight text-white mb-14">
+          <h2 className="font-display font-medium text-[clamp(2rem,8vw,5.5rem)] uppercase leading-[1.05] tracking-tight text-white mb-10 sm:mb-14">
             {/* Row 1: LET'S BUILD */}
             <span className="block overflow-hidden h-[1.1em]">
               {"LET'S BUILD".split("").map((char, index) => (

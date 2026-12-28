@@ -166,7 +166,7 @@ export function WritingPage() {
             </div>
 
             {/* Headline */}
-            <h1 className="font-display font-medium text-[clamp(3.5rem,8.5vw,7.5rem)] uppercase leading-[0.88] tracking-tight text-[#F5F2EB] mb-8">
+            <h1 className="font-display font-medium text-[clamp(2.25rem,8.5vw,7.5rem)] uppercase leading-[0.9] tracking-tight text-[#F5F2EB] mb-6 sm:mb-8 break-words">
               WRIT<span className="text-[#C9A96A]">ING</span>
             </h1>
 

@@ -46,7 +46,7 @@ export function SectionHeading({ eyebrow, title, number, className = "" }: Secti
           scale: isHovered ? 1.015 : 1,
         }}
         transition={{ type: "spring", stiffness: 180, damping: 20 }}
-        className="font-display font-medium text-[clamp(2.5rem,5vw,3.5rem)] uppercase leading-none text-white block cursor-none"
+        className="font-display font-medium text-[clamp(2rem,5vw,3.5rem)] uppercase leading-none text-white block cursor-none break-words"
       >
         {words.map((word, wIdx) => {
           const isLastWord = wIdx === words.length - 1;

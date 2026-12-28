@@ -7,48 +7,46 @@ interface CaseStudyShowcaseProps {
 }
 
 export function CaseStudyShowcase({ project }: CaseStudyShowcaseProps) {
+  const sections = [
+    { title: "Challenges", items: project.challenge || [] },
+    { title: "Solutions", items: project.solution || [] },
+    { title: "Results", items: project.results || [] },
+  ].filter((section) => section.items.length > 0);
+
+  const gridColsClass =
+    sections.length === 1
+      ? "grid-cols-1"
+      : sections.length === 2
+        ? "md:grid-cols-2"
+        : "lg:grid-cols-3";
+
   return (
     <>
       {/* Challenges, Solutions and Results */}
-      <section className="px-6 py-24 sm:px-8 lg:px-12 bg-black">
-        <div className="mx-auto max-w-7xl">
-          <div className="grid gap-8 lg:grid-cols-3">
-            <div className="rounded-[1.6rem] border border-white/5 bg-[#0d0d0d] p-8">
-              <h3 className="text-lg font-semibold text-white mb-4">Challenges</h3>
-              <ul className="space-y-3 text-sm text-[#8b8b8b] leading-relaxed">
-                {project.challenge.map((item, idx) => (
-                  <li key={idx} className="flex items-start gap-2">
-                    <span className="h-1.5 w-1.5 rounded-full bg-white shrink-0 mt-2" />
-                    <span dangerouslySetInnerHTML={{ __html: item }} />
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div className="rounded-[1.6rem] border border-white/5 bg-[#0d0d0d] p-8">
-              <h3 className="text-lg font-semibold text-white mb-4">Solutions</h3>
-              <ul className="space-y-3 text-sm text-[#8b8b8b] leading-relaxed">
-                {project.solution.map((item, idx) => (
-                  <li key={idx} className="flex items-start gap-2">
-                    <span className="h-1.5 w-1.5 rounded-full bg-white shrink-0 mt-2" />
-                    <span dangerouslySetInnerHTML={{ __html: item }} />
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div className="rounded-[1.6rem] border border-white/5 bg-[#0d0d0d] p-8">
-              <h3 className="text-lg font-semibold text-white mb-4">Results</h3>
-              <ul className="space-y-3 text-sm text-[#8b8b8b] leading-relaxed">
-                {project.results.map((item, idx) => (
-                  <li key={idx} className="flex items-start gap-2">
-                    <span className="h-1.5 w-1.5 rounded-full bg-white shrink-0 mt-2" />
-                    <span dangerouslySetInnerHTML={{ __html: item }} />
-                  </li>
-                ))}
-              </ul>
+      {sections.length > 0 && (
+        <section className="px-5 py-16 sm:px-8 sm:py-24 lg:px-12 bg-black">
+          <div className="mx-auto max-w-7xl min-w-0">
+            <div className={`grid gap-6 sm:gap-8 ${gridColsClass}`}>
+              {sections.map((section) => (
+                <div
+                  key={section.title}
+                  className="min-w-0 rounded-[1.5rem] sm:rounded-[1.6rem] border border-white/5 bg-[#0d0d0d] p-6 sm:p-8"
+                >
+                  <h3 className="text-lg font-semibold text-white mb-4">{section.title}</h3>
+                  <ul className="space-y-3 text-sm text-[#8b8b8b] leading-relaxed break-words">
+                    {section.items.map((item, idx) => (
+                      <li key={idx} className="flex items-start gap-2.5 min-w-0">
+                        <span className="h-1.5 w-1.5 rounded-full bg-white shrink-0 mt-2" />
+                        <span className="min-w-0" dangerouslySetInnerHTML={{ __html: item }} />
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* Horizontal Scrolling Gallery */}
       {project.galleryImages && (

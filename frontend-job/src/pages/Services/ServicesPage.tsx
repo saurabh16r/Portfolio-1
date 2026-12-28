@@ -74,7 +74,7 @@ export function ServicesPage() {
             <p className="mb-4 text-[0.62rem] uppercase tracking-[0.35em] text-white/40 font-bold">
               Core Offerings
             </p>
-            <h1 className="font-display font-medium text-[clamp(3.5rem,10vw,7.5rem)] uppercase leading-[0.88] tracking-tight text-white mb-8">
+            <h1 className="font-display font-medium text-[clamp(2.25rem,10vw,7.5rem)] uppercase leading-[0.9] tracking-tight text-white mb-6 sm:mb-8 break-words">
               Expertise & <span className="text-accent">Services</span>
             </h1>
             <p className="max-w-xl text-white/60 text-base sm:text-lg leading-relaxed font-sans">

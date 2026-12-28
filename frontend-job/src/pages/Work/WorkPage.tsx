@@ -151,7 +151,7 @@ export function WorkPage() {
       <Navbar />
 
       {/* Hero Section */}
-      <section className="px-6 pb-16 pt-48 sm:px-8 lg:px-12 bg-transparent">
+      <section className="px-5 pb-12 pt-32 sm:px-8 sm:pb-16 sm:pt-44 lg:px-12 lg:pt-48 bg-transparent">
         <div className="mx-auto max-w-7xl">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
@@ -162,7 +162,7 @@ export function WorkPage() {
             <p className="mb-4 text-[0.62rem] uppercase tracking-[0.35em] text-white/40 font-bold">
               Case Studies & Portfolio
             </p>
-            <h1 className="font-display font-medium text-[clamp(3.5rem,10vw,7.5rem)] uppercase leading-[0.88] tracking-tight text-white mb-8">
+            <h1 className="font-display font-medium text-[clamp(2.25rem,10vw,7.5rem)] uppercase leading-[0.9] tracking-tight text-white mb-6 sm:mb-8 break-words">
               Selected <span className="text-accent">Work</span>
             </h1>
             <p className="max-w-xl text-white/60 text-base sm:text-lg leading-relaxed font-sans">

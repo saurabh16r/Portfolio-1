@@ -233,11 +233,12 @@
     @apply font-sans antialiased bg-background text-foreground;
     margin: 0;
     min-width: 320px;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   html {
     scroll-behavior: auto;
+    overflow-x: clip;
   }
 
   ::selection {

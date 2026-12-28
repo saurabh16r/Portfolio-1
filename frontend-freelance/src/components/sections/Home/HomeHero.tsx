@@ -79,14 +79,14 @@ export function HomeHero() {
       mouseY.set(yOffset * 18);
     };
 
-    window.addEventListener("mousemove", handleMouseMove);
+    window.addEventListener("mousemove", handleMouseMove, { passive: true });
     return () => window.removeEventListener("mousemove", handleMouseMove);
   }, [mouseX, mouseY]);
 
   return (
     <section
       ref={heroRef}
-      className="relative flex min-h-[88vh] items-center justify-start px-6 pb-20 pt-36 sm:px-8 lg:px-12 overflow-hidden bg-transparent"
+      className="relative flex min-h-[88vh] items-center justify-start px-5 pb-16 pt-28 sm:px-8 sm:pb-20 sm:pt-36 lg:px-12 overflow-hidden bg-transparent"
     >
       {/* Dynamic Liquid/3D Animated WebGL Background */}
       <LiquidHeroBackground />
@@ -106,7 +106,10 @@ export function HomeHero() {
             repeat: Infinity,
             ease: "easeInOut",
           }}
-          className="absolute top-[25%] left-[15%] w-[420px] h-[420px] rounded-full bg-accent/6 blur-[120px]"
+          className="absolute top-[25%] left-[15%] w-[600px] h-[600px] rounded-full"
+          style={{
+            background: "radial-gradient(circle, rgba(201, 169, 106, 0.1) 0%, transparent 65%)",
+          }}
         />
       </motion.div>
 
@@ -136,7 +139,7 @@ export function HomeHero() {
         {/* Parallax-controlled Heading Wrapper */}
         <motion.h1
           style={{ x: parallaxX, y: parallaxY }}
-          className="font-display font-medium text-[clamp(3.3rem,8vw,6.3rem)] uppercase leading-[0.9] tracking-tight text-white select-none text-left"
+          className="font-display font-medium text-[clamp(2.2rem,8.5vw,6.3rem)] uppercase leading-[0.95] tracking-tight text-white select-none text-left break-words"
         >
           <LineText text="Digital Product" delayOffset={0.3} />
           <LineText text="Designer & Engineer" delayOffset={0.65} isAccent />
@@ -147,7 +150,7 @@ export function HomeHero() {
           initial={{ opacity: 0, y: 20, filter: "blur(6px)" }}
           animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
           transition={{ duration: 1.2, ease: "easeOut", delay: 1.15 }}
-          className="mt-12 max-w-[550px] text-white/60 text-base sm:text-lg leading-relaxed font-sans text-left"
+          className="mt-8 sm:mt-12 max-w-[550px] text-white/60 text-base sm:text-lg leading-relaxed font-sans text-left"
         >
           I shape high-converting websites and motion-first interfaces for high-growth startups and global brands.
         </motion.p>
@@ -157,7 +160,7 @@ export function HomeHero() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1.2, ease: "easeOut", delay: 1.35 }}
-          className="mt-16 flex flex-col sm:flex-row items-stretch sm:items-center justify-start gap-8 w-full sm:w-auto"
+          className="mt-10 sm:mt-16 flex flex-col sm:flex-row items-stretch sm:items-center justify-start gap-4 sm:gap-8 w-full sm:w-auto"
         >
           <Magnetic range={55} strength={0.22}>
             <div className="w-full sm:w-auto">

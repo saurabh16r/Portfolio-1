@@ -76,7 +76,7 @@ export function AboutPage() {
               <p className="mb-4 text-[0.62rem] uppercase tracking-[0.35em] text-white/40 font-bold">
                 The Designer
               </p>
-              <h1 className="font-display font-medium text-[clamp(3.5rem,10vw,7rem)] uppercase leading-[0.88] tracking-tight text-white mb-6">
+              <h1 className="font-display font-medium text-[clamp(2.25rem,10vw,7rem)] uppercase leading-[0.9] tracking-tight text-white mb-6 break-words">
                 Saurabh <span className="text-accent">Rathore</span>
               </h1>
               <p className="text-lg leading-8 text-white max-w-xl mb-6">

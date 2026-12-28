@@ -111,7 +111,7 @@ export function HomeHero() {
         {/* Heading */}
         <motion.h1
           style={{ x: parallaxX, y: parallaxY }}
-          className="font-display font-medium text-[clamp(3.3rem,8vw,6.3rem)] uppercase leading-[0.9] tracking-tight text-white select-none text-left"
+          className="font-display font-medium text-[clamp(2.2rem,8.5vw,6.3rem)] uppercase leading-[0.95] tracking-tight text-white select-none text-left break-words"
         >
           <LineText text="UI/UX Designer &" delayOffset={0.3} />
           <LineText text="Framer Developer" delayOffset={0.65} isAccent />
