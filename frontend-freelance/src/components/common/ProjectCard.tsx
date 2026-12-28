@@ -111,7 +111,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
             viewport={{ once: true, amount: 0.2 }}
             transition={{ type: "spring", stiffness: 100, damping: 18 }}
             className="absolute inset-0 bg-cover bg-center"
-            style={{ backgroundImage: `url(${getImageUrl(project.image, 800)})` }}
+            style={{ backgroundImage: `url(${getImageUrl(project.thumbnail || project.image, 800)})` }}
           />
           <div className="absolute inset-0 bg-black/10" />
         </div>

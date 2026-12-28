@@ -6,6 +6,7 @@ export type Project = {
   category: string;
   description: string;
   image: string;
+  thumbnail?: string;
   heroImage?: string;
   technologies: string[];
   liveLink?: string;

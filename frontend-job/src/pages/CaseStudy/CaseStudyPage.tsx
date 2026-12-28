@@ -164,13 +164,13 @@ export function CaseStudyPage() {
           <div className="mx-auto max-w-7xl">
             <div
               ref={bannerTarget}
-              className={`h-[40vh] md:h-[60vh] w-full rounded-[2rem] bg-gradient-to-br ${project.accent} overflow-hidden relative border border-white/[0.08]`}
+              className="w-full rounded-[2rem] overflow-hidden relative border border-white/[0.08] bg-card"
             >
-              <div
-                className="absolute inset-0 bg-cover bg-center mix-blend-overlay"
-                style={{ backgroundImage: `url(${bannerImageUrl})` }}
+              <img
+                src={bannerImageUrl}
+                alt={project.title}
+                className="block w-full h-auto max-h-[80vh] object-contain"
               />
-              <div className="absolute inset-0 bg-black/10" />
             </div>
           </div>
         </section>

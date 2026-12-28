@@ -4,7 +4,6 @@ import { ArrowLeft } from "lucide-react";
 import { useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ProjectLink, useProjectDestination } from "@portfolio/project-transition";
-import { motion, useScroll, useTransform, useReducedMotion } from "framer-motion";
 import { projects } from "@/data/projects";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
@@ -24,15 +23,6 @@ export function CaseStudyPage() {
   const { slug } = useParams<{ slug: string }>();
   const pageRef = useRef<HTMLDivElement>(null);
   const bannerTarget = useRef<HTMLDivElement>(null);
-  const bannerRef = useRef<HTMLDivElement>(null);
-  const shouldReduceMotion = useReducedMotion();
-
-  const { scrollYProgress } = useScroll({
-    target: bannerRef,
-    offset: ["start end", "end start"],
-  });
-
-  const bannerImageY = useTransform(scrollYProgress, [0, 1], [-30, 30]);
 
   const { data: publishedProjects } = useQuery(caseStudyListOptions);
   const { data: liveProject, isPending } = useQuery({
@@ -170,21 +160,17 @@ export function CaseStudyPage() {
 
       {/* Large Hero Image Banner */}
       {project.heroImage && (
-        <section ref={bannerRef} className="px-6 sm:px-8 lg:px-12 bg-transparent">
+        <section className="px-6 sm:px-8 lg:px-12 bg-transparent">
           <div className="mx-auto max-w-7xl">
             <div
               ref={bannerTarget}
-              className={`h-[40vh] md:h-[60vh] w-full rounded-[2rem] bg-gradient-to-br ${project.accent} overflow-hidden relative border border-white/[0.08]`}
+              className="w-full rounded-[2rem] overflow-hidden relative border border-white/[0.08] bg-card"
             >
-              <motion.div
-                className="absolute inset-0 bg-cover bg-center mix-blend-overlay"
-                style={{
-                  backgroundImage: `url(${bannerImageUrl})`,
-                  y: shouldReduceMotion ? 0 : bannerImageY,
-                  scale: 1.08,
-                }}
+              <img
+                src={bannerImageUrl}
+                alt={project.title}
+                className="block w-full h-auto max-h-[80vh] object-contain"
               />
-              <div className="absolute inset-0 bg-black/10" />
             </div>
           </div>
         </section>
