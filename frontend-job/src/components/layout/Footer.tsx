@@ -21,10 +21,22 @@ export function Footer() {
       <div className="relative mx-auto max-w-7xl z-10">
         {/* Immersive Cinematic CTA Section */}
         <div className="py-24 md:py-32 flex flex-col items-start text-left relative z-10 border-b border-white/[0.04] mb-12">
-          {/* Ambient Lighting Shift */}
+          {/* Ambient Lighting Shift (GPU radial gradients instead of expensive 100px+ CSS blur) */}
           <div className="absolute inset-0 -z-10 pointer-events-none opacity-40">
-            <div className="absolute top-1/2 left-[15%] -translate-y-1/2 w-[380px] h-[380px] rounded-full bg-accent/8 blur-[120px] animate-pulse" style={{ animationDuration: '8s' }} />
-            <div className="absolute top-1/3 left-[25%] -translate-y-1/2 w-[280px] h-[280px] rounded-full bg-white/[0.015] blur-[100px] animate-pulse" style={{ animationDuration: '12s' }} />
+            <div
+              className="absolute top-1/2 left-[15%] -translate-y-1/2 w-[560px] h-[560px] rounded-full animate-pulse"
+              style={{
+                animationDuration: "8s",
+                background: "radial-gradient(circle, rgba(201, 169, 106, 0.14) 0%, transparent 65%)",
+              }}
+            />
+            <div
+              className="absolute top-1/3 left-[25%] -translate-y-1/2 w-[420px] h-[420px] rounded-full animate-pulse"
+              style={{
+                animationDuration: "12s",
+                background: "radial-gradient(circle, rgba(255, 255, 255, 0.03) 0%, transparent 65%)",
+              }}
+            />
           </div>
 
           <h2 className="font-display font-medium text-[clamp(2.5rem,7.5vw,5.5rem)] uppercase leading-[1.0] tracking-tight text-white mb-14">

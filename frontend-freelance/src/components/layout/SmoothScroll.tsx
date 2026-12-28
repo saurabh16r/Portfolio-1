@@ -11,6 +11,8 @@ declare global {
 let globalLenis: Lenis | null = null;
 let activeMounts = 0;
 let rafId: number | null = null;
+let resizeRafId: number | null = null;
+let resizeObserver: ResizeObserver | null = null;
 let destroyTimeout: ReturnType<typeof setTimeout> | null = null;
 
 function checkReducedMotion(): boolean {
@@ -58,10 +60,14 @@ function initLenis(): Lenis {
   }
   rafId = requestAnimationFrame(raf);
 
-  // Resize when DOM tree updates
-  if (typeof ResizeObserver !== "undefined") {
-    const resizeObserver = new ResizeObserver(() => {
-      lenis.resize();
+  // Resize when DOM tree updates (debounced via RAF and properly disconnected)
+  if (typeof ResizeObserver !== "undefined" && !resizeObserver) {
+    resizeObserver = new ResizeObserver(() => {
+      if (resizeRafId !== null) return;
+      resizeRafId = requestAnimationFrame(() => {
+        resizeRafId = null;
+        globalLenis?.resize();
+      });
     });
     resizeObserver.observe(document.body);
   }
@@ -82,6 +88,14 @@ function releaseLenis() {
         if (rafId) {
           cancelAnimationFrame(rafId);
           rafId = null;
+        }
+        if (resizeRafId !== null) {
+          cancelAnimationFrame(resizeRafId);
+          resizeRafId = null;
+        }
+        if (resizeObserver) {
+          resizeObserver.disconnect();
+          resizeObserver = null;
         }
         globalLenis.destroy();
         globalLenis = null;

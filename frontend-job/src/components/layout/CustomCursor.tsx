@@ -30,7 +30,7 @@ export function CustomCursor() {
       }
     };
 
-    window.addEventListener("mousemove", handleMouseMove);
+    window.addEventListener("mousemove", handleMouseMove, { passive: true });
 
     // RAF loop for smooth interpolation of the outer ring
     let animationFrameId: number;
@@ -47,63 +47,75 @@ export function CustomCursor() {
     };
     updateRing();
 
-    // Hover state toggles
-    const handleMouseEnter = (e: Event) => {
-      const target = e.currentTarget as HTMLElement;
-      
-      // Project Cards
-      const isProject = target.closest('[data-cursor="project"]') || target.getAttribute("data-cursor") === "project";
-      if (isProject) {
+    const INTERACTIVE_SELECTOR =
+      'a, button, [role="button"], input, select, textarea, [data-cursor="pointer"], [data-cursor="project"], [data-cursor="button"], [data-cursor="link"]';
+
+    const updateCursorFromTarget = (target: Element | null) => {
+      if (!target) {
+        setCursorType("default");
+        setCursorText("");
+        return;
+      }
+
+      const projectEl = target.closest('[data-cursor="project"]') as HTMLElement | null;
+      if (projectEl) {
         setCursorType("project");
-        setCursorText(target.getAttribute("data-cursor-text") || "VIEW");
+        setCursorText(projectEl.getAttribute("data-cursor-text") || "VIEW");
         return;
       }
 
-      // Buttons
-      const isButton = target.tagName.toLowerCase() === "button" || 
-                       target.getAttribute("role") === "button" || 
-                       target.closest('button') || 
-                       target.getAttribute("data-cursor") === "button";
-      if (isButton) {
+      const buttonEl = target.closest('button, [role="button"], [data-cursor="button"]') as HTMLElement | null;
+      if (buttonEl) {
         setCursorType("button");
-        setCursorText(target.getAttribute("data-cursor-text") || "EXPLORE");
+        setCursorText(buttonEl.getAttribute("data-cursor-text") || "EXPLORE");
         return;
       }
 
-      // Links (Anchor tags)
-      const isLink = target.tagName.toLowerCase() === "a" || 
-                     target.closest('a') || 
-                     target.getAttribute("data-cursor") === "link";
-      if (isLink) {
+      const linkEl = target.closest('a, [data-cursor="link"]') as HTMLElement | null;
+      if (linkEl) {
         setCursorType("link");
+        setCursorText("");
         return;
       }
 
-      setCursorType("pointer");
-    };
+      if (target.closest(INTERACTIVE_SELECTOR)) {
+        setCursorType("pointer");
+        setCursorText("");
+        return;
+      }
 
-    const handleMouseLeave = () => {
       setCursorType("default");
       setCursorText("");
     };
 
-    const registerListeners = () => {
-      const interactives = document.querySelectorAll(
-        'a, button, [role="button"], input, select, textarea, [data-cursor="pointer"], [data-cursor="project"], [data-cursor="button"], [data-cursor="link"]'
-      );
-      interactives.forEach((el) => {
-        el.addEventListener("mouseenter", handleMouseEnter);
-        el.addEventListener("mouseleave", handleMouseLeave);
-      });
+    // Single delegated listeners eliminate MutationObserver + duplicate listener leaks
+    const handlePointerOver = (e: PointerEvent) => {
+      updateCursorFromTarget(e.target instanceof Element ? e.target : null);
     };
 
-    registerListeners();
+    const handlePointerOut = (e: PointerEvent) => {
+      if (!e.relatedTarget) {
+        setCursorType("default");
+        setCursorText("");
+        return;
+      }
+      if (e.relatedTarget instanceof Element && !e.relatedTarget.closest(INTERACTIVE_SELECTOR)) {
+        setCursorType("default");
+        setCursorText("");
+      }
+    };
 
-    // Observe changes to document layout to bind dynamically loaded items
-    const observer = new MutationObserver(() => {
-      registerListeners();
-    });
-    observer.observe(document.body, { childList: true, subtree: true });
+    const handleClick = (e: MouseEvent) => {
+      const target = e.target instanceof Element ? e.target : null;
+      if (target?.closest("a")) {
+        setCursorType("default");
+        setCursorText("");
+      }
+    };
+
+    document.addEventListener("pointerover", handlePointerOver, { passive: true });
+    document.addEventListener("pointerout", handlePointerOut, { passive: true });
+    document.addEventListener("click", handleClick, { passive: true });
 
     // Hide normal cursor
     const style = document.createElement("style");
@@ -116,8 +128,10 @@ export function CustomCursor() {
 
     return () => {
       window.removeEventListener("mousemove", handleMouseMove);
+      document.removeEventListener("pointerover", handlePointerOver);
+      document.removeEventListener("pointerout", handlePointerOut);
+      document.removeEventListener("click", handleClick);
       cancelAnimationFrame(animationFrameId);
-      observer.disconnect();
       if (document.head.contains(style)) {
         document.head.removeChild(style);
       }
@@ -131,20 +145,19 @@ export function CustomCursor() {
       {/* Inner Dot cursor */}
       <div
         ref={cursorDotRef}
-        className="pointer-events-none fixed left-0 top-0 z-[9999] h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white mix-blend-difference"
+        className="pointer-events-none fixed left-0 top-0 z-[9999] h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white mix-blend-difference will-change-transform"
       />
 
       {/* Outer Ring cursor */}
       <motion.div
         ref={cursorRingRef}
-        className="pointer-events-none fixed left-0 top-0 z-[9998] flex -translate-x-1/2 -translate-y-1/2 items-center justify-center border text-white"
+        className="pointer-events-none fixed left-0 top-0 z-[9998] flex -translate-x-1/2 -translate-y-1/2 items-center justify-center border text-white will-change-transform"
         animate={{
           width: cursorType === "project" ? 72 : cursorType === "button" ? 92 : cursorType === "link" ? 36 : 20,
           height: cursorType === "project" ? 72 : cursorType === "button" ? 34 : cursorType === "link" ? 36 : 20,
           borderRadius: cursorType === "button" ? "17px" : "50%",
           borderColor: cursorType === "default" ? "rgba(255, 255, 255, 0.25)" : "rgba(255, 255, 255, 0.75)",
-          backgroundColor: cursorType === "default" ? "rgba(255, 255, 255, 0)" : "rgba(255, 255, 255, 0.08)",
-          backdropFilter: cursorType === "default" ? "blur(0px)" : "blur(3px)",
+          backgroundColor: cursorType === "default" ? "rgba(255, 255, 255, 0)" : "rgba(255, 255, 255, 0.12)",
         }}
         transition={{ type: "spring", stiffness: 220, damping: 20, mass: 0.1 }}
       >

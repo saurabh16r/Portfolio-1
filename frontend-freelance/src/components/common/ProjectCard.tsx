@@ -14,9 +14,9 @@ interface ProjectCardProps {
 
 export function ProjectCard({ project }: ProjectCardProps) {
   const cardRef = useRef<HTMLDivElement>(null);
+  const spotlightRef = useRef<HTMLDivElement>(null);
   const isMobile = useIsMobile();
   
-  const [spotlightPos, setSpotlightPos] = useState({ x: 0, y: 0 });
   const [isHovered, setIsHovered] = useState(false);
 
   // Tilt spring values for 3D physics feel
@@ -43,10 +43,11 @@ export function ProjectCard({ project }: ProjectCardProps) {
     x.set(relativeY);
     y.set(relativeX);
     
-    setSpotlightPos({
-      x: e.clientX - rect.left,
-      y: e.clientY - rect.top,
-    });
+    if (spotlightRef.current) {
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+      spotlightRef.current.style.transform = `translate3d(${mx - 400}px, ${my - 400}px, 0)`;
+    }
   };
 
   const handleMouseEnter = () => {
@@ -87,12 +88,13 @@ export function ProjectCard({ project }: ProjectCardProps) {
         transition={{ duration: 0.35 }}
       />
 
-      {/* Dynamic Cursor Spotlight Overlay */}
+      {/* Dynamic Cursor Spotlight Overlay (GPU translate3d, zero React re-renders on mousemove) */}
       {!isMobile && (
         <div
-          className="pointer-events-none absolute inset-0 z-10 transition-opacity duration-300 opacity-0 group-hover:opacity-100"
+          ref={spotlightRef}
+          className="pointer-events-none absolute left-0 top-0 z-10 h-[800px] w-[800px] transition-opacity duration-300 opacity-0 group-hover:opacity-100 will-change-transform"
           style={{
-            background: `radial-gradient(400px circle at ${spotlightPos.x}px ${spotlightPos.y}px, rgba(255, 255, 255, 0.05), transparent 85%)`,
+            background: "radial-gradient(400px circle at center, rgba(255, 255, 255, 0.05), transparent 85%)",
           }}
         />
       )}

@@ -1,10 +1,11 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useIsMobile } from "@/hooks/useMobile";
 import { motion, useScroll, useTransform, useSpring } from "framer-motion";
 
 export function CinematicBackground() {
   const isMobile = useIsMobile();
   const containerRef = useRef<HTMLDivElement>(null);
+  const spotlightRef = useRef<HTMLDivElement>(null);
 
   // Hook into the page scroll progress
   const { scrollY } = useScroll();
@@ -23,36 +24,51 @@ export function CinematicBackground() {
   useEffect(() => {
     if (isMobile) return;
 
-    const handleMouseMove = (e: MouseEvent) => {
-      if (!containerRef.current) return;
-      const x = (e.clientX / window.innerWidth - 0.5) * 2;
-      const y = (e.clientY / window.innerHeight - 0.5) * 2;
-      containerRef.current.style.setProperty("--bg-mouse-x", x.toFixed(4));
-      containerRef.current.style.setProperty("--bg-mouse-y", y.toFixed(4));
+    let rafId = 0;
+    let targetX = 0;
+    let targetY = 0;
+
+    const updateSpotlight = () => {
+      rafId = 0;
+      if (spotlightRef.current) {
+        spotlightRef.current.style.transform = `translate3d(${targetX.toFixed(1)}px, ${targetY.toFixed(1)}px, 0)`;
+      }
     };
 
-    window.addEventListener("mousemove", handleMouseMove);
-    return () => window.removeEventListener("mousemove", handleMouseMove);
+    const handleMouseMove = (e: MouseEvent) => {
+      targetX = (e.clientX / window.innerWidth - 0.5) * 280;
+      targetY = (e.clientY / window.innerHeight - 0.5) * 280;
+      if (!rafId) {
+        rafId = requestAnimationFrame(updateSpotlight);
+      }
+    };
+
+    window.addEventListener("mousemove", handleMouseMove, { passive: true });
+    return () => {
+      window.removeEventListener("mousemove", handleMouseMove);
+      if (rafId) cancelAnimationFrame(rafId);
+    };
   }, [isMobile]);
 
-  // Generate metadata for 12 ambient particles
-  const particles = Array.from({ length: 12 }).map((_, i) => {
-    const size = Math.random() * 3 + 1; // 1px to 4px
-    const initialX = Math.random() * 100; // % values
-    const initialY = Math.random() * 100;
-    const duration = Math.random() * 30 + 30; // 30s to 60s
-    const delay = Math.random() * -20; // negative delay so they start immediately mid-flight
-    return { size, initialX, initialY, duration, delay, id: i };
-  });
+  // Memoize metadata for 12 ambient particles so they don't jump on re-renders
+  const particles = useMemo(
+    () =>
+      Array.from({ length: 12 }).map((_, i) => ({
+        size: Math.random() * 3 + 1, // 1px to 4px
+        initialX: Math.random() * 100, // % values
+        initialY: Math.random() * 100,
+        duration: Math.random() * 30 + 30, // 30s to 60s
+        delay: Math.random() * -20, // negative delay so they start immediately mid-flight
+        id: i,
+      })),
+    []
+  );
 
   return (
     <div
       ref={containerRef}
       className="absolute inset-0 -z-50 overflow-hidden pointer-events-none bg-[#0A0A0A]"
-      style={{
-        "--bg-mouse-x": "0",
-        "--bg-mouse-y": "0",
-      } as React.CSSProperties}
+      style={{ contain: "layout style paint" }}
     >
       {/* Subtle Diagonal Texture */}
       <div
@@ -62,21 +78,34 @@ export function CinematicBackground() {
         }}
       />
 
-      {/* Volumetric Radial Light Spheres (Slow-moving & Scroll Parallax) */}
+      {/* Volumetric Radial Light Spheres (GPU-friendly gradients instead of expensive 160px+ CSS blur) */}
       <motion.div 
         style={{ y: smoothLightY }}
-        className="absolute inset-0 pointer-events-none"
+        className="absolute inset-0 pointer-events-none will-change-transform"
       >
-        <div className="absolute top-[15%] left-[-20%] w-[70vw] h-[70vw] rounded-full bg-white/[0.012] blur-[160px] animate-pulse" style={{ animationDuration: '28s' }} />
-        <div className="absolute bottom-[20%] right-[-15%] w-[60vw] h-[60vw] rounded-full bg-white/[0.008] blur-[180px] animate-pulse" style={{ animationDuration: '34s' }} />
+        <div
+          className="absolute top-[15%] left-[-20%] w-[70vw] h-[70vw] rounded-full animate-pulse"
+          style={{
+            animationDuration: "28s",
+            background: "radial-gradient(circle, rgba(255, 255, 255, 0.018) 0%, transparent 65%)",
+          }}
+        />
+        <div
+          className="absolute bottom-[20%] right-[-15%] w-[60vw] h-[60vw] rounded-full animate-pulse"
+          style={{
+            animationDuration: "34s",
+            background: "radial-gradient(circle, rgba(255, 255, 255, 0.012) 0%, transparent 65%)",
+          }}
+        />
       </motion.div>
 
-      {/* Dynamic Mouse Light Spotlight */}
+      {/* Dynamic Mouse Light Spotlight (GPU translate3d, zero repaint on mousemove) */}
       {!isMobile && (
         <div
-          className="absolute inset-0 transition-opacity duration-700"
+          ref={spotlightRef}
+          className="absolute left-1/2 top-1/2 -ml-[400px] -mt-[400px] h-[800px] w-[800px] will-change-transform"
           style={{
-            background: `radial-gradient(circle 800px at calc(50% + var(--bg-mouse-x) * 140px) calc(50% + var(--bg-mouse-y) * 140px), rgba(255, 255, 255, 0.015) 0%, transparent 100%)`
+            background: "radial-gradient(circle closest-side, rgba(255, 255, 255, 0.015) 0%, transparent 100%)",
           }}
         />
       )}
